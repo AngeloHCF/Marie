@@ -68,8 +68,14 @@ public:
       memory[_memory_address_register_] = _memory_buffer_register_;
       break;
     case 3: // Add
+      _memory_address_register_ = operand;
+      _memory_buffer_register_ = memory[_memory_address_register_];
+      accumulator += _memory_buffer_register_;
       break;
     case 4: // Subtract
+      _memory_address_register_ = operand;
+      _memory_buffer_register_ = memory[_memory_address_register_];
+      accumulator -= _memory_buffer_register_;
       break;
     case 5: // Input
       break;
