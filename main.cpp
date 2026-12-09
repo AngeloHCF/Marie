@@ -22,6 +22,8 @@ public:
     instruction_register = 0;
     _memory_address_register_ = 0;
     _memory_buffer_register_ = 0;
+    opcode = 0;
+    operand = 0;
   }
 
   // Fetch the next instruction from memory
@@ -54,30 +56,34 @@ public:
   // 1010 CLEAR Set AC to zero (9)
 
   void exceute() {
-    switch(opcode) {
-      case 1: // LOAD
-        _memory_address_register_ = operand;
-      
-        break;
-      case 2: // Store
-        break;
-      case 3: // Add
-        break;
-      case 4: // Subtract
-        break; 
-      case 5: // Input
-        break;
-      case 6: // Output
-        break;
-      case 7: // Halt
-        break;
-      case 8: // Jump
-        break;
-      case 9: // Clear
-        break;
-      default:
-        std::cerr << "Unsupported opcode";
-        break;
+    switch (opcode) {
+    case 1: // LOAD
+      _memory_address_register_ = operand;
+      _memory_buffer_register_ = memory[_memory_address_register_];
+      accumulator = _memory_buffer_register_;
+      break;
+    case 2: // Store
+      _memory_address_register_ = operand;
+      _memory_buffer_register_ = accumulator;
+      memory[_memory_address_register_] = _memory_buffer_register_;
+      break;
+    case 3: // Add
+      break;
+    case 4: // Subtract
+      break;
+    case 5: // Input
+      break;
+    case 6: // Output
+      break;
+    case 7: // Halt
+      break;
+    case 8: // Jump
+      break;
+    case 9: // Clear
+      break;
+    default:
+      std::cerr << "Unsupported opcode";
+      break;
     }
   }
 };
