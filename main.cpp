@@ -54,6 +54,15 @@ public:
     // Extract the lower 12 bits (operand)
   }
 
+  // CPU's execution cycle
+  void run() {
+    while(running) {
+      fetch();
+      decode();
+      execute();
+    }
+  }
+
   // Each opcode corresponds to a specific CPU instruction
   // 0001 LOAD Load memory into AC (1)
   // 0010 STORE Store AC into memory (2)
@@ -65,7 +74,7 @@ public:
   // 1001 JUMP Change the PC (8)
   // 1010 CLEAR Set AC to zero (9)
 
-  void exceute() {
+  void execute() {
     switch (opcode) {
     case 1: // LOAD
       _memory_address_register_ = operand;
@@ -100,6 +109,7 @@ public:
       running = false;
       break;
     case 8: // Jump
+      program_counter = operand;
       break;
     case 9: // Clear
       program_counter = 0;
