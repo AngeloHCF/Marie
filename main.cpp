@@ -15,6 +15,8 @@ private:
   uint8_t opcode;
   uint16_t operand;
 
+  uint16_t input_register;
+
 public:
   CPU() {
     program_counter = 0;
@@ -79,7 +81,8 @@ public:
       break;
     case 5: // Input
       std::cout << "Enter a value: ";
-      std::cin >> accumulator;
+      std::cin >> input_register;
+      accumulator = input_register;
       break;
     case 6: // Output
       std::cout << "Accumulator's Value: " << accumulator << "\n";
