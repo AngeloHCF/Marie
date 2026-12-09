@@ -17,6 +17,8 @@ private:
 
   int16_t input_register;
   int16_t output_register;
+
+  bool running;
 public:
   CPU() {
     program_counter = 0;
@@ -24,8 +26,14 @@ public:
     instruction_register = 0;
     _memory_address_register_ = 0;
     _memory_buffer_register_ = 0;
+    
     opcode = 0;
     operand = 0;
+
+    input_register = 0;
+    output_register = 0;
+    
+    running = true;
   }
 
   // Fetch the next instruction from memory
@@ -89,10 +97,18 @@ public:
       std::cout << "Accumulator's Value: " << output_register << "\n";
       break;
     case 7: // Halt
+      running = false;
       break;
     case 8: // Jump
       break;
     case 9: // Clear
+      program_counter = 0;
+      accumulator = 0;
+      instruction_register = 0;
+      _memory_address_register_ = 0;
+      _memory_buffer_register_ = 0;
+      opcode = 0;
+      operand = 0;
       break;
     default:
       std::cerr << "Unsupported opcode";
