@@ -15,8 +15,8 @@ private:
   uint8_t opcode;
   uint16_t operand;
 
-  uint16_t input_register;
-
+  int16_t input_register;
+  int16_t output_register;
 public:
   CPU() {
     program_counter = 0;
@@ -85,7 +85,8 @@ public:
       accumulator = input_register;
       break;
     case 6: // Output
-      std::cout << "Accumulator's Value: " << accumulator << "\n";
+      output_register = accumulator;
+      std::cout << "Accumulator's Value: " << output_register << "\n";
       break;
     case 7: // Halt
       break;
