@@ -33,10 +33,52 @@ public:
   }
 
   // Decode instruction register to determine what action to perform
+  // Separates the 16 bit instruction into two parts
   void decode() {
     // Extract the upper 4 bits from the Instruction Register (opcode)
+    opcode = instruction_register >> 12; // Shift the instruction register 12 bits to the right
+    operand = instruction_register & 0b0000111111111111; // Extract the operand, we want to remove the upper four bits
 
     // Extract the lower 12 bits (operand)
+  }
+
+  // Each opcode corresponds to a specific CPU instruction
+  // 0001 LOAD Load memory into AC (1)
+  // 0010 STORE Store AC into memory (2)
+  // 0011 ADD Add memory value to AC (3)
+  // 0100 SUBT Subtract memory value from AC (4)
+  // 0101 INPUT Receive Input (5)
+  // 0110 OUTPUT Display AC (6)
+  // 0111 HALT Stop execution (7)
+  // 1001 JUMP Change the PC (8)
+  // 1010 CLEAR Set AC to zero (9)
+
+  void exceute() {
+    switch(opcode) {
+      case 1: // LOAD
+        _memory_address_register_ = operand;
+      
+        break;
+      case 2: // Store
+        break;
+      case 3: // Add
+        break;
+      case 4: // Subtract
+        break; 
+      case 5: // Input
+        break;
+      case 6: // Output
+        break;
+      case 7: // Halt
+        break;
+      case 8: // Jump
+        break;
+      case 9: // Clear
+        break;
+      default:
+        std::cerr << "Unsupported opcode";
+        break;
+    }
   }
 };
 
