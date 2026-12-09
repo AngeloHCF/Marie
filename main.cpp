@@ -78,8 +78,11 @@ public:
       accumulator -= _memory_buffer_register_;
       break;
     case 5: // Input
+      std::cout << "Enter a value: ";
+      std::cin >> accumulator;
       break;
     case 6: // Output
+      std::cout << "Accumulator's Value: " << accumulator << "\n";
       break;
     case 7: // Halt
       break;
