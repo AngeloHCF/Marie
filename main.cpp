@@ -100,7 +100,7 @@ public:
     case 5: // Input
       std::cout << "Enter a value: ";
       std::cin >> input_register;
-      accumulator = input_register;
+      accumulator = input_register;   
       break;
     case 6: // Output
       output_register = accumulator;
