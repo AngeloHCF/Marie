@@ -72,6 +72,7 @@ public:
   // 0110 OUTPUT Display AC (6)
   // 0111 HALT Stop execution (7)
   // 1001 JUMP Change the PC (8)
+  // 1000 SKIPCOND Skips next condition if a specified condition is true
   // 1010 CLEAR Set AC to zero (9)
 
   void execute() {
@@ -108,17 +109,13 @@ public:
     case 7: // Halt
       running = false;
       break;
-    case 8: // Jump
+    case 8: // SKIPCOND
+      break;
+    case 9: // Jump
       program_counter = operand;
       break;
-    case 9: // Clear
-      program_counter = 0;
+    case 10: // Clear
       accumulator = 0;
-      instruction_register = 0;
-      _memory_address_register_ = 0;
-      _memory_buffer_register_ = 0;
-      opcode = 0;
-      operand = 0;
       break;
     default:
       std::cerr << "Unsupported opcode";
