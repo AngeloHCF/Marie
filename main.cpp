@@ -1,8 +1,88 @@
 #include <cstdint>
 #include <iostream>
+#include <unordered_map>
+#include <string>
+
+#include <fstream>
+#include <sstream>
+#include <stdexcept>
 
 // Simulated RAM for the MARIE CPU
 uint16_t memory[4096] = {};
+
+
+// Mnemonic instruction loader
+std::unordered_map<std::string, uint8_t> instructions = {
+  {"JNS", 0},
+  {"LOAD", 1},
+  {"STORE", 2},
+  {"ADD", 3},
+  {"SUBT", 4},
+  {"INPUT", 5},
+  {"OUTPUT", 6},
+  {"HALT", 7},
+  {"SKIPCOND", 8},
+  {"JUMP", 9},
+  {"CLEAR", 10},
+  {"ADDI", 11},
+  {"JUMPI", 12},
+  {"LOADI", 13},
+  {"STOREI", 14}
+};
+
+// Converts assembly mnemonic into a machine instruction
+uint16_t encode(std::string mnemonic, uint16_t operand = 0) {
+  uint8_t opcode = instructions.at(mnemonic);
+  uint16_t instruction = (opcode << 12) | operand;
+  return instruction;
+}
+
+void loadProgram(std::string filename) {
+  std::ifstream file(filename);
+
+  if (!file.is_open()) {
+    throw std::runtime_error("Unable to open file");
+  }
+
+  std::string line;
+  int address = 0;
+
+  while (std::getline(file, line)) {
+    std::istringstream stream(line);
+    std::string mnemonic;
+
+    if (!(stream >> mnemonic)) {
+      continue;
+    }
+
+    if (address >= 4096) {
+      throw std::runtime_error("Memory is full");
+    }
+
+    if (mnemonic == "DEC") {
+      int value;
+      if (!(stream >> value) || value < -32768 || value > 32767) {
+        throw std::runtime_error("Invalid DEC value");
+      }
+
+      memory[address] = value;
+    } else {
+      int operand = 0;
+
+      if (mnemonic != "INPUT" && mnemonic != "OUTPUT" &&
+          mnemonic != "HALT" && mnemonic != "CLEAR") {
+        if (!(stream >> std::hex >> operand) ||
+            operand < 0 || operand > 4095) {
+          throw std::runtime_error("Invalid operand");
+        }
+      }
+
+      memory[address] = encode(mnemonic, operand);
+    }
+
+    address++;
+  }
+}
 
 class CPU {
 private:
@@ -38,6 +118,10 @@ public:
 
   // Fetch the next instruction from memory
   void fetch() {
+    if(program_counter >= 4096) {
+      throw std::runtime_error("Memory access out of bound");
+    }
+
     _memory_address_register_ = program_counter;
     _memory_buffer_register_ = memory[_memory_address_register_];
     instruction_register = _memory_buffer_register_;
@@ -77,6 +161,16 @@ public:
 
   void execute() {
     switch (opcode) {
+    case 0: // JnS
+      _memory_buffer_register_ = program_counter;
+      _memory_address_register_ = operand;
+
+      memory[_memory_address_register_] = _memory_buffer_register_;
+
+      _memory_buffer_register_ = operand;
+      accumulator = _memory_buffer_register_ + 1;
+      program_counter = accumulator;
+      break;
     case 1: // LOAD
       _memory_address_register_ = operand;
       _memory_buffer_register_ = memory[_memory_address_register_];
@@ -110,6 +204,13 @@ public:
       running = false;
       break;
     case 8: // SKIPCOND
+      if(operand == 0x000 && accumulator < 0) {
+        program_counter++;
+      } else if(operand == 0x400 && accumulator == 0) {
+        program_counter++;
+      } else if(operand == 0x800 && accumulator > 0) {
+        program_counter++;
+      }
       break;
     case 9: // Jump
       program_counter = operand;
@@ -117,13 +218,56 @@ public:
     case 10: // Clear
       accumulator = 0;
       break;
+    case 11: // AddI
+      _memory_address_register_ = operand;
+      _memory_buffer_register_ = memory[_memory_address_register_];
+
+      _memory_address_register_ = _memory_buffer_register_ & 0x0FFF;
+      _memory_buffer_register_ = memory[_memory_address_register_];
+
+      accumulator += _memory_buffer_register_;
+      break;
+    case 12: // JumpI
+      _memory_address_register_ = operand;
+      _memory_buffer_register_ = memory[_memory_address_register_];
+      program_counter = _memory_buffer_register_ & 0x0FFF;
+      break;
+    case 13: // LoadI
+      _memory_address_register_ = operand;
+      _memory_buffer_register_ = memory[_memory_address_register_];
+
+      _memory_address_register_ = _memory_buffer_register_ & 0x0FFF;
+      _memory_buffer_register_ = memory[_memory_address_register_];
+
+      accumulator = _memory_buffer_register_;
+      break;
+    case 14: // StoreI
+      _memory_address_register_ = operand;
+      _memory_buffer_register_ = memory[_memory_address_register_];
+
+      _memory_address_register_ = _memory_buffer_register_ & 0x0FFF;
+      _memory_buffer_register_ = accumulator;
+
+      memory[_memory_address_register_] = _memory_buffer_register_;
+      break;
     default:
       std::cerr << "Unsupported opcode";
+      running = false;
       break;
     }
   }
 };
 
 int main() {
-  // Declare and initialize CPU registers: AC, PC, IR, MAR, and MBR
+  std::string filename;
+
+  std::cout << "Enter program filename: ";
+  std::cin >> filename;
+
+  loadProgram(filename);
+
+  CPU cpu;
+  cpu.run();
+
+  return 0;
 }
